@@ -80,7 +80,7 @@ Before moving to the next feature, ALL changes must be:
    - Create pull requests for all significant changes
 
 4. **Ralph Integration**:
-   - Mark items complete in @CHECKLIST.md upon completion
+   - Mark items complete in @fix_plan.md upon completion
    - Update PROMPT.md if development patterns change
    - Test features work within Ralph's autonomous loop
 
@@ -130,7 +130,7 @@ Before marking ANY feature as complete, verify:
 - [ ] Type checking passes (if applicable)
 - [ ] All changes committed with conventional commit messages
 - [ ] All commits pushed to remote repository
-- [ ] @CHECKLIST.md task marked as complete
+- [ ] @fix_plan.md task marked as complete
 - [ ] Implementation documentation updated
 - [ ] Inline code comments updated or added
 - [ ] AGENT.md updated (if new patterns introduced)
@@ -142,7 +142,7 @@ Before marking ANY feature as complete, verify:
 
 These standards ensure:
 - **Quality**: High test coverage and pass rates prevent regressions
-- **Traceability**: Git commits and @CHECKLIST.md provide clear history of changes
+- **Traceability**: Git commits and @fix_plan.md provide clear history of changes
 - **Maintainability**: Current documentation reduces onboarding time and prevents knowledge loss
 - **Collaboration**: Pushed changes enable team visibility and code review
 - **Reliability**: Consistent quality gates maintain production stability

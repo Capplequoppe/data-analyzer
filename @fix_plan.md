@@ -2,45 +2,67 @@
 
 ## Progress Summary
 
-| Phase | Tasks | Completed | Progress |
-|-------|-------|-----------|----------|
-| Phase 1: Foundation | 7 | 0 | 0% |
-| Phase 2: Core Domain | 6 | 0 | 0% |
-| Phase 3: Data Import | 7 | 0 | 0% |
-| Phase 4: Persistence | 6 | 0 | 0% |
-| Phase 5: Relationships | 6 | 0 | 0% |
-| Phase 6: Query Builder | 10 | 0 | 0% |
-| Phase 7: Visualization | 7 | 0 | 0% |
-| Phase 8: Dashboards | 6 | 0 | 0% |
-| Phase 9: Polish | 9 | 0 | 0% |
-| **Total** | **64** | **0** | **0%** |
+| Phase | Tasks | Completed | In Progress | Progress |
+|-------|-------|-----------|-------------|----------|
+| Phase 1: Foundation | 7 | 2 | 1 | 36% |
+| Phase 2: Core Domain | 6 | 0 | 1 | 8% |
+| Phase 3: Data Import | 7 | 0 | 0 | 0% |
+| Phase 4: Persistence | 6 | 0 | 0 | 0% |
+| Phase 5: Relationships | 6 | 0 | 0 | 0% |
+| Phase 6: Query Builder | 10 | 0 | 0 | 0% |
+| Phase 7: Visualization | 7 | 0 | 0 | 0% |
+| Phase 8: Dashboards | 6 | 0 | 0 | 0% |
+| Phase 9: Polish | 9 | 0 | 0 | 0% |
+| **Total** | **64** | **2** | **2** | **6%** |
+
+---
+
+## Current Status Notes
+
+**Last Updated:** 2026-01-17
+
+### What's Been Completed:
+- Vite + React 18 + TypeScript project scaffolded
+- All core dependencies installed (DuckDB-WASM, Zustand, React Router, TanStack Query/Table, ECharts, Zod, etc.)
+- DDD folder structure with path aliases configured in both `vite.config.ts` and `tsconfig.json`
+- Base `Entity` and `ValueObject` classes implemented in `src/domain/shared/`
+- ESLint with TypeScript support configured
+
+### What's Partially Done:
+- **1.3 Tooling**: ESLint configured, Vitest in dependencies, but missing `vitest.config.ts` and `.prettierrc`
+- **2.1 Primitives**: `Entity` and `ValueObject` done, but missing `AggregateRoot`, `DomainEvent`, `Result`, `UniqueId`
+
+### Next Priority Tasks:
+1. Complete 1.3 (add vitest.config.ts, .prettierrc)
+2. Complete 2.1 (finish remaining domain primitives)
+3. Start 1.4 UI Foundation (choose and install UI library)
 
 ---
 
 ## Phase 1: Project Foundation
 
-| Status | Task | Priority | Type |
-|--------|------|----------|------|
-| [ ] | [1.1 Project Scaffolding](./execution-plan/phase-1-foundation/task-1.1-project-scaffolding.md) | Critical | setup |
-| [ ] | [1.2 DDD Folder Structure](./execution-plan/phase-1-foundation/task-1.2-folder-structure.md) | Critical | architecture |
-| [ ] | [1.3 Development Tooling Configuration](./execution-plan/phase-1-foundation/task-1.3-tooling-configuration.md) | High | setup |
-| [ ] | [1.4 UI Foundation Setup](./execution-plan/phase-1-foundation/task-1.4-ui-foundation.md) | High | setup |
-| [ ] | [1.5 Application Shell & Routing](./execution-plan/phase-1-foundation/task-1.5-application-shell.md) | High | feature |
-| [ ] | [1.6 Theme and Design System Configuration](./execution-plan/phase-1-foundation/task-1.6-theme-configuration.md) | Medium | setup |
-| [ ] | [1.7 Zustand Store Architecture](./execution-plan/phase-1-foundation/task-1.7-zustand-architecture.md) | High | architecture |
+| Status | Task | Priority | Type | Notes |
+|--------|------|----------|------|-------|
+| [x] | [1.1 Project Scaffolding](./execution-plan/phase-1-foundation/task-1.1-project-scaffolding.md) | Critical | setup | ✅ Vite + React + TS + all deps |
+| [x] | [1.2 DDD Folder Structure](./execution-plan/phase-1-foundation/task-1.2-folder-structure.md) | Critical | architecture | ✅ Full structure + path aliases |
+| [~] | [1.3 Development Tooling Configuration](./execution-plan/phase-1-foundation/task-1.3-tooling-configuration.md) | High | setup | ⚠️ ESLint done, missing vitest.config + prettier |
+| [ ] | [1.4 UI Foundation Setup](./execution-plan/phase-1-foundation/task-1.4-ui-foundation.md) | High | setup | No UI library installed yet |
+| [ ] | [1.5 Application Shell & Routing](./execution-plan/phase-1-foundation/task-1.5-application-shell.md) | High | feature | react-router-dom installed but not configured |
+| [ ] | [1.6 Theme and Design System Configuration](./execution-plan/phase-1-foundation/task-1.6-theme-configuration.md) | Medium | setup | |
+| [ ] | [1.7 Zustand Store Architecture](./execution-plan/phase-1-foundation/task-1.7-zustand-architecture.md) | High | architecture | zustand installed but no stores created |
 
 ---
 
 ## Phase 2: Core Domain & DuckDB Integration
 
-| Status | Task | Priority | Type |
-|--------|------|----------|------|
-| [ ] | [2.1 Base Domain Primitives](./execution-plan/phase-2-core-domain/task-2.1-base-domain-primitives.md) | Critical | architecture |
-| [ ] | [2.2 Data Management Domain Entities](./execution-plan/phase-2-core-domain/task-2.2-data-management-entities.md) | Critical | feature |
-| [ ] | [2.3 Column Value Objects](./execution-plan/phase-2-core-domain/task-2.3-column-value-objects.md) | Critical | feature |
-| [ ] | [2.4 DuckDB WASM Integration](./execution-plan/phase-2-core-domain/task-2.4-duckdb-integration.md) | Critical | infrastructure |
-| [ ] | [2.5 Repository Interfaces](./execution-plan/phase-2-core-domain/task-2.5-repository-interfaces.md) | High | architecture |
-| [ ] | [2.6 DuckDB Repository Implementation](./execution-plan/phase-2-core-domain/task-2.6-duckdb-repository.md) | High | infrastructure |
+| Status | Task | Priority | Type | Notes |
+|--------|------|----------|------|-------|
+| [~] | [2.1 Base Domain Primitives](./execution-plan/phase-2-core-domain/task-2.1-base-domain-primitives.md) | Critical | architecture | ⚠️ Entity + ValueObject done, need AggregateRoot, Result, etc. |
+| [ ] | [2.2 Data Management Domain Entities](./execution-plan/phase-2-core-domain/task-2.2-data-management-entities.md) | Critical | feature | |
+| [ ] | [2.3 Column Value Objects](./execution-plan/phase-2-core-domain/task-2.3-column-value-objects.md) | Critical | feature | |
+| [ ] | [2.4 DuckDB WASM Integration](./execution-plan/phase-2-core-domain/task-2.4-duckdb-integration.md) | Critical | infrastructure | @duckdb/duckdb-wasm installed |
+| [ ] | [2.5 Repository Interfaces](./execution-plan/phase-2-core-domain/task-2.5-repository-interfaces.md) | High | architecture | |
+| [ ] | [2.6 DuckDB Repository Implementation](./execution-plan/phase-2-core-domain/task-2.6-duckdb-repository.md) | High | infrastructure | |
 
 ---
 
@@ -147,9 +169,16 @@
 ## How to Use This Checklist
 
 1. **Mark tasks as complete** by changing `[ ]` to `[x]`
-2. **Update the Progress Summary** table when completing tasks
-3. **Work in order** - phases are designed to build on each other
-4. **Check dependencies** - each task file lists its prerequisites
+2. **Mark tasks as in-progress** by changing `[ ]` to `[~]`
+3. **Update the Progress Summary** table when completing tasks
+4. **Work in order** - phases are designed to build on each other
+5. **Check dependencies** - each task file lists its prerequisites
+
+## Status Legend
+
+- `[x]` - Complete
+- `[~]` - In Progress / Partially Complete
+- `[ ]` - Not Started
 
 ## Priority Legend
 
