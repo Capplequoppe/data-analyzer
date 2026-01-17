@@ -5,11 +5,6 @@
 # Install dependencies (example for Node.js project)
 npm install
 
-# Or for Python project
-pip install -r requirements.txt
-
-# Or for Rust project  
-cargo build
 ```
 
 ## Running Tests
@@ -17,27 +12,20 @@ cargo build
 # Node.js
 npm test
 
-# Python
-pytest
-
-# Rust
-cargo test
 ```
 
 ## Build Commands
 ```bash
 # Production build
 npm run build
-# or
-cargo build --release
+
 ```
 
 ## Development Server
 ```bash
 # Start development server
 npm run dev
-# or
-cargo run
+
 ```
 
 ## Key Learnings
@@ -61,8 +49,6 @@ cargo run
   ```bash
   # Examples by language/framework
   npm run test:coverage
-  pytest --cov=src tests/ --cov-report=term-missing
-  cargo tarpaulin --out Html
   ```
 - **Test Quality**: Tests must validate behavior, not just achieve coverage metrics
 - **Test Documentation**: Complex test scenarios must include comments explaining the test strategy
@@ -94,8 +80,7 @@ Before moving to the next feature, ALL changes must be:
    - Create pull requests for all significant changes
 
 4. **Ralph Integration**:
-   - Update @fix_plan.md with new tasks before starting work
-   - Mark items complete in @fix_plan.md upon completion
+   - Mark items complete in @CHECKLIST.md upon completion
    - Update PROMPT.md if development patterns change
    - Test features work within Ralph's autonomous loop
 
@@ -126,6 +111,14 @@ Before moving to the next feature, ALL changes must be:
    - Keep command examples accurate and tested
    - Document new testing patterns or quality gates
 
+### Best practices followed
+
+The changes stictly follows best practices for:
+- Domain Driven Design
+- SOLID Principles
+- Clean Code
+- Clean Architecture
+
 ### Feature Completion Checklist
 
 Before marking ANY feature as complete, verify:
@@ -137,7 +130,7 @@ Before marking ANY feature as complete, verify:
 - [ ] Type checking passes (if applicable)
 - [ ] All changes committed with conventional commit messages
 - [ ] All commits pushed to remote repository
-- [ ] @fix_plan.md task marked as complete
+- [ ] @CHECKLIST.md task marked as complete
 - [ ] Implementation documentation updated
 - [ ] Inline code comments updated or added
 - [ ] AGENT.md updated (if new patterns introduced)
@@ -149,7 +142,7 @@ Before marking ANY feature as complete, verify:
 
 These standards ensure:
 - **Quality**: High test coverage and pass rates prevent regressions
-- **Traceability**: Git commits and @fix_plan.md provide clear history of changes
+- **Traceability**: Git commits and @CHECKLIST.md provide clear history of changes
 - **Maintainability**: Current documentation reduces onboarding time and prevents knowledge loss
 - **Collaboration**: Pushed changes enable team visibility and code review
 - **Reliability**: Consistent quality gates maintain production stability
