@@ -23,7 +23,10 @@ describe('App', () => {
     renderWithProviders(<App />);
 
     // Verify the Entity and ValueObject classes are working
-    expect(screen.getByText(/Entity ID: test-id/)).toBeInTheDocument();
-    expect(screen.getByText(/Value: test/)).toBeInTheDocument();
+    // Text is split across elements, so we check for individual parts
+    expect(screen.getByText('Entity ID:')).toBeInTheDocument();
+    expect(screen.getByText('test-id')).toBeInTheDocument();
+    expect(screen.getByText('Value:')).toBeInTheDocument();
+    expect(screen.getByText('test')).toBeInTheDocument();
   });
 });
