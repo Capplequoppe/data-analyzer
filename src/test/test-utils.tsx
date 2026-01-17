@@ -1,9 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, RenderOptions } from '@testing-library/react';
 import { ReactElement, ReactNode } from 'react';
+import { MemoryRouter, MemoryRouterProps } from 'react-router-dom';
 
 interface WrapperProps {
   children: ReactNode;
+}
+
+interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper'> {
+  routerProps?: MemoryRouterProps;
 }
 
 /**
@@ -28,13 +33,20 @@ function createTestQueryClient(): QueryClient {
 /**
  * Custom render function that wraps components with necessary providers
  * Use this instead of @testing-library/react's render for components
- * that depend on React Query or other providers
+ * that depend on React Query, React Router, or other providers
  */
-export function renderWithProviders(ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) {
+export function renderWithProviders(
+  ui: ReactElement,
+  { routerProps, ...options }: RenderWithProvidersOptions = {}
+) {
   const queryClient = createTestQueryClient();
 
-  function Wrapper({ children }: WrapperProps) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  function Wrapper({ children }: WrapperProps): React.ReactElement {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter {...routerProps}>{children}</MemoryRouter>
+      </QueryClientProvider>
+    );
   }
 
   return {

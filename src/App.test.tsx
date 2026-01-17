@@ -1,32 +1,76 @@
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, it, expect } from 'vitest';
 
-import App from './App';
-import { screen } from './test/test-utils';
-import { renderWithProviders } from './test/test-utils';
+import { MainLayout } from '@presentation/layouts';
+import {
+  DashboardsPage,
+  TablesPage,
+  QueriesPage,
+  SettingsPage,
+  NotFoundPage,
+} from '@presentation/pages';
 
-describe('App', () => {
+import { screen, render } from './test/test-utils';
+
+function TestApp({ initialRoute = '/dashboards' }: { initialRoute?: string }): React.ReactElement {
+  return (
+    <MemoryRouter initialEntries={[initialRoute]}>
+      <Routes>
+        <Route path="/" element={<MainLayout />}>
+          <Route path="dashboards" element={<DashboardsPage />} />
+          <Route path="tables" element={<TablesPage />} />
+          <Route path="queries" element={<QueriesPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
+describe('App Navigation', () => {
   it('renders the application title', () => {
-    renderWithProviders(<App />);
+    render(<TestApp />);
 
     expect(screen.getByText('Data Lens')).toBeInTheDocument();
   });
 
-  it('renders the description text', () => {
-    renderWithProviders(<App />);
+  it('renders the dashboards page at /dashboards', () => {
+    render(<TestApp initialRoute="/dashboards" />);
 
-    expect(
-      screen.getByText(/Browser-based data analysis tool powered by DuckDB/i)
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Dashboards' })).toBeInTheDocument();
   });
 
-  it('displays entity and value object verification', () => {
-    renderWithProviders(<App />);
+  it('renders the tables page at /tables', () => {
+    render(<TestApp initialRoute="/tables" />);
 
-    // Verify the Entity and ValueObject classes are working
-    // Text is split across elements, so we check for individual parts
-    expect(screen.getByText('Entity ID:')).toBeInTheDocument();
-    expect(screen.getByText('test-id')).toBeInTheDocument();
-    expect(screen.getByText('Value:')).toBeInTheDocument();
-    expect(screen.getByText('test')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tables' })).toBeInTheDocument();
+  });
+
+  it('renders the queries page at /queries', () => {
+    render(<TestApp initialRoute="/queries" />);
+
+    expect(screen.getByRole('heading', { name: 'Queries' })).toBeInTheDocument();
+  });
+
+  it('renders the settings page at /settings', () => {
+    render(<TestApp initialRoute="/settings" />);
+
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
+  });
+
+  it('renders the 404 page for unknown routes', () => {
+    render(<TestApp initialRoute="/unknown-route" />);
+
+    expect(screen.getByText('Page Not Found')).toBeInTheDocument();
+  });
+
+  it('displays navigation links in sidebar', () => {
+    render(<TestApp />);
+
+    expect(screen.getByRole('link', { name: 'Dashboards' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Tables' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Queries' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Settings' })).toBeInTheDocument();
   });
 });
