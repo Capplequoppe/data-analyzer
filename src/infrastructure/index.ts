@@ -11,3 +11,6 @@ export {
   DuckDBTableDataRepository,
 } from './persistence';
 export type { DuckDBServiceConfig } from './persistence';
+
+// Import - CSV Parsing
+export { PapaParseCsvParser, getCsvParser } from './import';

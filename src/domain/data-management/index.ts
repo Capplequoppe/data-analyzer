@@ -20,6 +20,16 @@ export {
 } from './value-objects';
 export type { CreateColumnProps } from './value-objects';
 
+// Domain Services
+export { SchemaInferenceEngine, getSchemaInferenceEngine } from './services';
+export type {
+  InferenceInput,
+  InferenceOptions,
+  InferredSchema,
+  InferredColumn,
+  AlternativeType,
+} from './services';
+
 // Errors
 export {
   DuplicateColumnError,

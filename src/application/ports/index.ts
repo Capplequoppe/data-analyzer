@@ -28,3 +28,16 @@ export {
 // Repository interfaces
 export type { TableRepository } from './TableRepository';
 export type { TableDataRepository, QueryOptions, RowCriteria } from './TableDataRepository';
+
+// CSV Parser interfaces
+export type {
+  CsvParserService,
+  ParseOptions,
+  StreamParseOptions,
+  ParseProgress,
+  ParseError,
+  ParseResult,
+  ParsedRow,
+  FileValidation,
+} from './CsvParserService';
+export { MAX_FILE_SIZE, DEFAULT_SAMPLE_SIZE, DEFAULT_CHUNK_SIZE } from './CsvParserService';
