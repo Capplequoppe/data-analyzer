@@ -7,6 +7,9 @@ import {
   mapDuckDBError,
 } from '@application/ports/DatabaseErrors';
 import type { DatabaseService } from '@application/ports/DatabaseService';
+import type { PersistenceService, StorageInfo } from '@application/ports/PersistenceService';
+
+import { getPersistenceService } from './OPFSPersistenceService';
 
 // DuckDB WASM bundle paths
 const DUCKDB_BUNDLES = {
@@ -27,6 +30,12 @@ export interface DuckDBServiceConfig {
   useWebWorker?: boolean;
   /** Whether to log queries in development mode */
   logQueries?: boolean;
+  /** Custom persistence service (useful for testing) */
+  persistenceService?: PersistenceService;
+  /** WAL auto-checkpoint interval in pages (default: 1000) */
+  walAutoCheckpoint?: number;
+  /** Memory limit string (default: '1GB') */
+  memoryLimit?: string;
 }
 
 /**
@@ -38,13 +47,20 @@ export class DuckDBService implements DatabaseService {
   private conn: duckdb.AsyncDuckDBConnection | null = null;
   private initialized = false;
   private initializing = false;
-  private config: Required<DuckDBServiceConfig>;
+  private config: Required<Omit<DuckDBServiceConfig, 'persistenceService'>> & {
+    walAutoCheckpoint: number;
+    memoryLimit: string;
+  };
+  private persistenceService: PersistenceService;
 
   constructor(config: DuckDBServiceConfig = {}) {
     this.config = {
       useWebWorker: config.useWebWorker ?? true,
       logQueries: config.logQueries ?? import.meta.env?.DEV ?? false,
+      walAutoCheckpoint: config.walAutoCheckpoint ?? 1000,
+      memoryLimit: config.memoryLimit ?? '1GB',
     };
+    this.persistenceService = config.persistenceService ?? getPersistenceService();
   }
 
   // DatabaseLifecycle implementation
@@ -87,6 +103,13 @@ export class DuckDBService implements DatabaseService {
   }
 
   private async initializeDuckDB(): Promise<void> {
+    // Initialize persistence service first
+    await this.persistenceService.initialize();
+
+    const backend = this.persistenceService.getBackend();
+
+    console.log(`[DuckDB] Using ${backend} backend`);
+
     // Select the appropriate bundle (eh for Parquet support)
     const bundle = await duckdb.selectBundle(DUCKDB_BUNDLES);
 
@@ -102,11 +125,36 @@ export class DuckDBService implements DatabaseService {
     this.db = new duckdb.AsyncDuckDB(logger, worker);
     await this.db.instantiate(bundle.mainModule);
 
+    // Open the database (in-memory for now, OPFS support to be added)
+    // Note: Full OPFS support requires DuckDB-WASM with Access Handle Pool
+    // which is not yet stable in all browsers
+    await this.db.open({
+      path: ':memory:',
+    });
+
     // Create connection
     this.conn = await this.db.connect();
 
-    // Set memory limit (1GB default)
-    await this.conn.query("SET memory_limit = '1GB'");
+    // Set memory limit
+    await this.conn.query(`SET memory_limit = '${this.config.memoryLimit}'`);
+
+    // Configure WAL auto-checkpoint (for file-based storage when available)
+    // This ensures data is persisted at regular intervals
+    try {
+      await this.conn.query(`PRAGMA wal_autocheckpoint = ${this.config.walAutoCheckpoint}`);
+      console.log(`[DuckDB] WAL auto-checkpoint set to ${this.config.walAutoCheckpoint} pages`);
+    } catch {
+      // WAL settings may not apply to in-memory databases
+      console.log('[DuckDB] WAL auto-checkpoint not applicable (in-memory mode)');
+    }
+
+    // Request persistent storage if available (for future OPFS support)
+    if (backend === 'opfs') {
+      const persisted = await this.persistenceService.requestPersistentStorage();
+      if (persisted) {
+        console.log('[DuckDB] Persistent storage granted (for future use)');
+      }
+    }
   }
 
   async shutdown(): Promise<void> {
@@ -244,11 +292,64 @@ export class DuckDBService implements DatabaseService {
   }
 
   /**
+   * Get storage usage information
+   */
+  async getStorageInfo(): Promise<StorageInfo> {
+    return this.persistenceService.getStorageInfo();
+  }
+
+  /**
+   * Force a checkpoint to persist all changes
+   */
+  async checkpoint(): Promise<void> {
+    if (!this.initialized || !this.conn) {
+      return;
+    }
+
+    try {
+      // Force DuckDB to checkpoint
+      await this.conn.query('CHECKPOINT');
+      await this.persistenceService.checkpoint();
+      console.log('[DuckDB] Checkpoint complete');
+    } catch (error) {
+      console.error('[DuckDB] Checkpoint failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Clear all persisted data
+   */
+  async clearAllData(): Promise<void> {
+    await this.shutdown();
+    await this.persistenceService.clear();
+    console.log('[DuckDB] All data cleared');
+  }
+
+  /**
+   * Get the persistence service (for access to storage info etc.)
+   */
+  getPersistenceService(): PersistenceService {
+    return this.persistenceService;
+  }
+
+  /**
    * Get the underlying DuckDB connection for advanced operations
    * Use with caution - prefer using the service methods
    */
   getUnderlyingConnection(): duckdb.AsyncDuckDBConnection {
     return this.getConnection();
+  }
+
+  /**
+   * Get the underlying DuckDB instance for advanced operations
+   * Use with caution - prefer using the service methods
+   */
+  getUnderlyingDB(): duckdb.AsyncDuckDB {
+    if (!this.initialized || !this.db) {
+      throw new DatabaseNotInitializedError();
+    }
+    return this.db;
   }
 }
 

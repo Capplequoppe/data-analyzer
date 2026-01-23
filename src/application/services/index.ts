@@ -16,3 +16,14 @@ export type {
   SchemaCompatibility,
   SchemaIssue,
 } from './ImportService';
+
+// Auto-Save Service
+export { AutoSaveService, getAutoSaveService, resetAutoSaveService } from './AutoSaveService';
+
+export type {
+  SaveStatus,
+  SaveStatusValue,
+  SaveTrigger,
+  AutoSaveConfig,
+  SaveStatusListener,
+} from './AutoSaveService';

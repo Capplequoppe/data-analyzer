@@ -11,3 +11,9 @@ export { useTheme } from './useTheme';
 export type { Theme, ResolvedTheme, UseThemeReturn } from './useTheme';
 
 export { useDatabaseService, useDatabaseContext } from './useDatabaseService';
+
+export { useAutoSave } from './useAutoSave';
+export type { UseAutoSaveReturn } from './useAutoSave';
+
+export { useNavigationGuard } from './useNavigationGuard';
+export type { UseNavigationGuardOptions, UseNavigationGuardReturn } from './useNavigationGuard';

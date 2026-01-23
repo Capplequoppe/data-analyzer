@@ -10,3 +10,5 @@ export { useQueryBuilderStore, queryBuilderSelectors } from './queryBuilderStore
 export { useChartBuilderStore, chartBuilderSelectors } from './chartBuilderStore';
 
 export { useDashboardStore, dashboardSelectors } from './dashboardStore';
+
+export { useAutoSaveStore, autoSaveSelectors } from './autoSaveStore';

@@ -1,12 +1,25 @@
-import { Bell, Menu, Moon, Search, Sun } from 'lucide-react';
+import { Bell, ChevronDown, Download, Menu, Moon, Search, Sun, Upload } from 'lucide-react';
+import { useState } from 'react';
 
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@presentation/components/ui';
+import { SaveIndicator } from '@presentation/components/SaveIndicator';
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@presentation/components/ui';
 
 interface HeaderProps {
   isDark: boolean;
   onThemeToggle: () => void;
   onCommandPaletteOpen: () => void;
   onMobileMenuToggle: () => void;
+  onExport?: (format: 'parquet' | 'csv') => void;
+  onImport?: () => void;
 }
 
 export function Header({
@@ -14,7 +27,11 @@ export function Header({
   onThemeToggle,
   onCommandPaletteOpen,
   onMobileMenuToggle,
+  onExport,
+  onImport,
 }: HeaderProps): React.ReactElement {
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+
   return (
     <header className="fixed top-0 left-0 right-0 z-40 h-14 border-b border-border bg-background">
       <div className="flex h-full items-center justify-between px-4">
@@ -37,6 +54,46 @@ export function Header({
 
         {/* Right section */}
         <div className="flex items-center gap-2">
+          {/* Save indicator */}
+          <SaveIndicator className="hidden sm:flex" compact />
+
+          {/* Export dropdown */}
+          <DropdownMenu open={exportMenuOpen} onOpenChange={setExportMenuOpen}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="hidden sm:flex gap-1">
+                    <Download className="h-4 w-4" />
+                    <span className="hidden md:inline">Export</span>
+                    <ChevronDown className="h-3 w-3" />
+                  </Button>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent>Export database</TooltipContent>
+            </Tooltip>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => onExport?.('parquet')}>
+                <Download className="mr-2 h-4 w-4" />
+                Export as Parquet
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onExport?.('csv')}>
+                <Download className="mr-2 h-4 w-4" />
+                Export as CSV
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Import button */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="sm" className="hidden sm:flex gap-1" onClick={onImport}>
+                <Upload className="h-4 w-4" />
+                <span className="hidden md:inline">Import</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Import database</TooltipContent>
+          </Tooltip>
+
           {/* Command palette trigger */}
           <Button
             variant="outline"

@@ -1,8 +1,18 @@
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+  type ReactNode,
+} from 'react';
 
 import type { DatabaseService } from '@application/ports/DatabaseService';
+import type { TableRepository } from '@application/ports/TableRepository';
 
-import { getDuckDBService } from '@infrastructure/persistence/DuckDBService';
+import { getDuckDBService, type DuckDBService } from '@infrastructure/persistence/DuckDBService';
+import { getDuckDBTableRepository } from '@infrastructure/persistence/DuckDBTableRepository';
 
 /**
  * Database context state
@@ -10,6 +20,8 @@ import { getDuckDBService } from '@infrastructure/persistence/DuckDBService';
 interface DatabaseContextState {
   /** The database service instance */
   service: DatabaseService | null;
+  /** The table repository instance */
+  tableRepository: TableRepository | null;
   /** Whether the database is currently initializing */
   isInitializing: boolean;
   /** Whether the database is ready for queries */
@@ -44,10 +56,18 @@ interface DatabaseProviderProps {
  * ```
  */
 export function DatabaseProvider({ children, service }: DatabaseProviderProps): JSX.Element {
-  const [dbService] = useState<DatabaseService>(() => service ?? getDuckDBService());
+  const [dbService] = useState<DuckDBService>(
+    () => (service as DuckDBService) ?? getDuckDBService()
+  );
   const [isInitializing, setIsInitializing] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+
+  // Create table repository when database is ready
+  const tableRepository = useMemo<TableRepository | null>(() => {
+    if (!isReady) return null;
+    return getDuckDBTableRepository(dbService);
+  }, [isReady, dbService]);
 
   const initialize = useCallback(async () => {
     if (dbService.isInitialized()) {
@@ -91,6 +111,7 @@ export function DatabaseProvider({ children, service }: DatabaseProviderProps): 
 
   const contextValue: DatabaseContextState = {
     service: isReady ? dbService : null,
+    tableRepository,
     isInitializing,
     isReady,
     error,
@@ -133,6 +154,7 @@ export function useDatabaseContext(): DatabaseContextState {
  */
 export function useDatabaseService(): {
   service: DatabaseService | null;
+  tableRepository: TableRepository | null;
   isInitializing: boolean;
   isReady: boolean;
   error: Error | null;
@@ -141,6 +163,7 @@ export function useDatabaseService(): {
   const context = useDatabaseContext();
   return {
     service: context.service,
+    tableRepository: context.tableRepository,
     isInitializing: context.isInitializing,
     isReady: context.isReady,
     error: context.error,

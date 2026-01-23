@@ -358,3 +358,26 @@ export class DuckDBTableRepository implements TableRepository {
     });
   }
 }
+
+// ============================================================================
+// Singleton Factory
+// ============================================================================
+
+let instance: DuckDBTableRepository | null = null;
+
+/**
+ * Get the singleton DuckDBTableRepository instance
+ */
+export function getDuckDBTableRepository(db: DuckDBService): DuckDBTableRepository {
+  if (!instance) {
+    instance = new DuckDBTableRepository(db);
+  }
+  return instance;
+}
+
+/**
+ * Reset the singleton (for testing)
+ */
+export function resetDuckDBTableRepository(): void {
+  instance = null;
+}

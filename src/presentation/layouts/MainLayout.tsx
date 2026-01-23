@@ -1,9 +1,15 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useMemo } from 'react';
 import { Outlet } from 'react-router-dom';
+
+import { getExportService } from '@infrastructure/export/DuckDBExportService';
+import { getImportDatabaseService } from '@infrastructure/import/DuckDBImportDatabaseService';
 
 import { SkipLink } from '@presentation/components/accessibility';
 import { TooltipProvider } from '@presentation/components/ui';
+import { ExportDialog } from '@presentation/features/export-import/ExportDialog';
+import { ImportDialog } from '@presentation/features/export-import/ImportDialog';
 import { useCommandPalette, useRecentItems, useSidebarState, useTheme } from '@presentation/hooks';
+import { useDatabaseContext } from '@presentation/providers/DatabaseProvider';
 
 import { cn } from '@shared/utils/cn';
 
@@ -23,12 +29,47 @@ export function MainLayout(): React.ReactElement {
   // Mobile nav state
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
+  // Export/Import dialog state
+  const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  // Note: exportFormat could be used to pre-select format in ExportDialog in the future
+  const [_exportFormat, setExportFormat] = useState<'parquet' | 'csv'>('parquet');
+
+  // Database context for services
+  const { service: databaseService, tableRepository, isReady } = useDatabaseContext();
+
+  // Create service instances
+  const exportService = useMemo(() => {
+    if (!isReady || !databaseService || !tableRepository) return null;
+    return getExportService(databaseService, tableRepository);
+  }, [isReady, databaseService, tableRepository]);
+
+  const importService = useMemo(() => {
+    if (!isReady || !databaseService || !tableRepository) return null;
+    return getImportDatabaseService(databaseService, tableRepository);
+  }, [isReady, databaseService, tableRepository]);
+
   const handleMobileMenuToggle = useCallback(() => {
     setIsMobileNavOpen((prev) => !prev);
   }, []);
 
   const handleMobileNavClose = useCallback(() => {
     setIsMobileNavOpen(false);
+  }, []);
+
+  const handleExport = useCallback((format: 'parquet' | 'csv') => {
+    setExportFormat(format);
+    setIsExportOpen(true);
+  }, []);
+
+  const handleImport = useCallback(() => {
+    setIsImportOpen(true);
+  }, []);
+
+  const handleImportComplete = useCallback(() => {
+    // Refresh data after import
+    // This could trigger a refetch of tables
+    console.log('[MainLayout] Import complete, data may have changed');
   }, []);
 
   // Command palette state
@@ -51,6 +92,8 @@ export function MainLayout(): React.ReactElement {
           onThemeToggle={toggleTheme}
           onCommandPaletteOpen={openCommandPalette}
           onMobileMenuToggle={handleMobileMenuToggle}
+          onExport={handleExport}
+          onImport={handleImport}
         />
 
         <Sidebar isCollapsed={isCollapsed} onToggle={toggleSidebar} recentItems={recentItems} />
@@ -79,6 +122,24 @@ export function MainLayout(): React.ReactElement {
             <Outlet />
           </div>
         </main>
+
+        {/* Export/Import Dialogs */}
+        {exportService && (
+          <ExportDialog
+            open={isExportOpen}
+            onOpenChange={setIsExportOpen}
+            exportService={exportService}
+          />
+        )}
+
+        {importService && (
+          <ImportDialog
+            open={isImportOpen}
+            onOpenChange={setIsImportOpen}
+            importService={importService}
+            onImportComplete={handleImportComplete}
+          />
+        )}
       </div>
     </TooltipProvider>
   );

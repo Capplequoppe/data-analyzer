@@ -2,6 +2,13 @@
 export { DuckDBService, getDuckDBService, resetDuckDBService } from './DuckDBService';
 export type { DuckDBServiceConfig } from './DuckDBService';
 
+// Persistence Service
+export {
+  OPFSPersistenceService,
+  getPersistenceService,
+  resetPersistenceService,
+} from './OPFSPersistenceService';
+
 // Type Mapper
 export { DuckDBTypeMapper } from './DuckDBTypeMapper';
 
