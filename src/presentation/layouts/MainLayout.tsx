@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 
 import { SkipLink } from '@presentation/components/accessibility';
 import { TooltipProvider } from '@presentation/components/ui';
-import { useCommandPalette, useRecentItems, useSidebarState } from '@presentation/hooks';
+import { useCommandPalette, useRecentItems, useSidebarState, useTheme } from '@presentation/hooks';
 
 import { cn } from '@shared/utils/cn';
 
@@ -13,29 +13,9 @@ import { MobileNav } from './MobileNav';
 import { Sidebar } from './Sidebar';
 
 export function MainLayout(): React.ReactElement {
-  // Theme state
-  const [isDark, setIsDark] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('data-lens-theme');
-      if (stored) return stored === 'dark';
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-    return false;
-  });
-
-  // Apply theme class
-  useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-    localStorage.setItem('data-lens-theme', isDark ? 'dark' : 'light');
-  }, [isDark]);
-
-  const handleThemeToggle = useCallback(() => {
-    setIsDark((prev) => !prev);
-  }, []);
+  // Theme state using the useTheme hook
+  const { resolvedTheme, toggleTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
   // Sidebar state
   const { isCollapsed, toggle: toggleSidebar } = useSidebarState();
@@ -68,7 +48,7 @@ export function MainLayout(): React.ReactElement {
 
         <Header
           isDark={isDark}
-          onThemeToggle={handleThemeToggle}
+          onThemeToggle={toggleTheme}
           onCommandPaletteOpen={openCommandPalette}
           onMobileMenuToggle={handleMobileMenuToggle}
         />

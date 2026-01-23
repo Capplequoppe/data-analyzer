@@ -1,1 +1,12 @@
 // Zustand stores
+
+export { useUIStore, uiSelectors } from './uiStore';
+// Note: RecentItem type is exported from hooks/useRecentItems to avoid conflicts
+
+export { useTableStore, tableSelectors } from './tableStore';
+
+export { useQueryBuilderStore, queryBuilderSelectors } from './queryBuilderStore';
+
+export { useChartBuilderStore, chartBuilderSelectors } from './chartBuilderStore';
+
+export { useDashboardStore, dashboardSelectors } from './dashboardStore';

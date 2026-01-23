@@ -6,3 +6,4 @@ export * from './hooks';
 export * from './stores';
 export * from './layouts';
 export * from './pages';
+export * from './providers';

@@ -25,12 +25,48 @@
     --ring: 222.2 84% 4.9%;
     --radius: 0.5rem;
 
-    /* Chart colors for data visualization */
+    /* Semantic colors */
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 0%;
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+
+    /* Chart colors for data visualization (12 colors) */
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+    --chart-6: 200 75% 45%;
+    --chart-7: 90 60% 40%;
+    --chart-8: 15 85% 55%;
+    --chart-9: 250 60% 55%;
+    --chart-10: 180 55% 40%;
+    --chart-11: 45 90% 50%;
+    --chart-12: 310 70% 50%;
+
+    /* Colorblind-friendly chart palette (deuteranopia/protanopia safe) */
+    --chart-cb-1: 220 80% 50%;
+    --chart-cb-2: 45 100% 50%;
+    --chart-cb-3: 200 100% 35%;
+    --chart-cb-4: 30 100% 40%;
+    --chart-cb-5: 260 60% 55%;
+    --chart-cb-6: 180 100% 30%;
+    --chart-cb-7: 0 0% 40%;
+    --chart-cb-8: 60 100% 45%;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+    /* Radius */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-full: 9999px;
   }
 
   .dark {
@@ -54,12 +90,42 @@
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
 
-    /* Chart colors for dark mode */
+    /* Semantic colors for dark mode */
+    --success: 142 70% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 55%;
+    --warning-foreground: 0 0% 0%;
+    --info: 199 89% 55%;
+    --info-foreground: 0 0% 100%;
+
+    /* Chart colors for dark mode (12 colors) */
     --chart-1: 220 70% 60%;
     --chart-2: 160 60% 55%;
     --chart-3: 30 80% 60%;
     --chart-4: 280 65% 65%;
     --chart-5: 340 75% 60%;
+    --chart-6: 200 75% 55%;
+    --chart-7: 90 60% 50%;
+    --chart-8: 15 85% 60%;
+    --chart-9: 250 60% 65%;
+    --chart-10: 180 55% 50%;
+    --chart-11: 45 90% 55%;
+    --chart-12: 310 70% 60%;
+
+    /* Colorblind-friendly chart palette for dark mode */
+    --chart-cb-1: 220 80% 60%;
+    --chart-cb-2: 45 100% 55%;
+    --chart-cb-3: 200 100% 45%;
+    --chart-cb-4: 30 100% 50%;
+    --chart-cb-5: 260 60% 65%;
+    --chart-cb-6: 180 100% 40%;
+    --chart-cb-7: 0 0% 60%;
+    --chart-cb-8: 60 100% 55%;
+
+    /* Shadows for dark mode */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.3);
   }
 }
 
