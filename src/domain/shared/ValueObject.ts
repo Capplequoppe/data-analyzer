@@ -3,23 +3,62 @@
  * Value objects are compared by their attributes, not by identity.
  * They are immutable by design.
  */
-export abstract class ValueObject<T> {
-  protected readonly props: T;
+export abstract class ValueObject<T extends object> {
+  protected readonly props: Readonly<T>;
 
   constructor(props: T) {
-    this.props = Object.freeze(props) as T;
+    this.props = Object.freeze({ ...props }) as Readonly<T>;
   }
 
   /**
-   * Two value objects are equal if all their properties are equal.
+   * Returns the components used for equality comparison.
+   * Subclasses should override this to specify which properties matter for equality.
    */
-  equals(other: ValueObject<T>): boolean {
+  protected abstract getEqualityComponents(): unknown[];
+
+  /**
+   * Two value objects are equal if all their equality components are equal.
+   */
+  equals(other: ValueObject<T> | null | undefined): boolean {
     if (other === null || other === undefined) {
       return false;
     }
     if (!(other instanceof ValueObject)) {
       return false;
     }
-    return JSON.stringify(this.props) === JSON.stringify(other.props);
+    if (other.constructor !== this.constructor) {
+      return false;
+    }
+
+    const thisComponents = this.getEqualityComponents();
+    const otherComponents = other.getEqualityComponents();
+
+    if (thisComponents.length !== otherComponents.length) {
+      return false;
+    }
+
+    return thisComponents.every((component, index) => {
+      const otherComponent = otherComponents[index];
+      // Handle nested value objects
+      if (component instanceof ValueObject && otherComponent instanceof ValueObject) {
+        return component.equals(otherComponent);
+      }
+      // Handle dates
+      if (component instanceof Date && otherComponent instanceof Date) {
+        return component.getTime() === otherComponent.getTime();
+      }
+      // Handle arrays
+      if (Array.isArray(component) && Array.isArray(otherComponent)) {
+        return JSON.stringify(component) === JSON.stringify(otherComponent);
+      }
+      return component === otherComponent;
+    });
+  }
+
+  /**
+   * Returns a string representation for debugging.
+   */
+  toString(): string {
+    return `${this.constructor.name}(${JSON.stringify(this.props)})`;
   }
 }

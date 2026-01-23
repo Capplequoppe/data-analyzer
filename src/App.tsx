@@ -36,6 +36,10 @@ class TestValue extends ValueObject<TestProps> {
   get value(): string {
     return this.props.value;
   }
+
+  protected getEqualityComponents(): unknown[] {
+    return [this.props.value];
+  }
 }
 
 function App(): React.ReactElement {
