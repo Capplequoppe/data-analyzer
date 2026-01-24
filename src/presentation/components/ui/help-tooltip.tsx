@@ -100,3 +100,24 @@ export const DIAGRAM_HELP = {
   layout: 'Automatically arrange tables in a readable layout.',
   export: 'Save the current view as a PNG image.',
 };
+
+/**
+ * Common help texts for query builder features
+ */
+export const QUERY_BUILDER_HELP = {
+  sourceTable: 'The main table to query data from. This is the FROM clause in SQL.',
+  joins:
+    'Connect related tables to include their data in your query. Tables must have defined relationships.',
+  columns: 'Select which columns to include in the results. Leave empty to select all columns (*)',
+  filters:
+    'Add conditions to filter which rows are included. Multiple filters can be combined with AND/OR.',
+  aggregations: 'Calculate metrics like SUM, AVG, COUNT across groups of rows.',
+  groupBy: 'When using aggregations, specify which columns to group the results by.',
+  orderBy: 'Sort the results by one or more columns in ascending or descending order.',
+  limit: 'Limit the number of rows returned. Useful for previewing large datasets.',
+  shortcuts: {
+    run: 'Cmd/Ctrl+Enter: Run the query',
+    save: 'Cmd/Ctrl+S: Save the query',
+    copySql: 'Cmd/Ctrl+Shift+C: Copy SQL to clipboard',
+  },
+};

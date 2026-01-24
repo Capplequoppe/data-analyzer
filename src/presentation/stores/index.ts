@@ -7,6 +7,14 @@ export { useTableStore, tableSelectors } from './tableStore';
 
 export { useQueryBuilderStore, queryBuilderSelectors } from './queryBuilderStore';
 
+export {
+  useSavedQueriesStore,
+  savedQueriesSelectors,
+  useQueryById,
+  type SortField,
+  type SortDirection,
+} from './savedQueriesStore';
+
 export { useChartBuilderStore, chartBuilderSelectors } from './chartBuilderStore';
 
 export { useDashboardStore, dashboardSelectors } from './dashboardStore';

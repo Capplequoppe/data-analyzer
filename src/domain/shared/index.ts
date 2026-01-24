@@ -31,3 +31,13 @@ export {
   ArgumentOutOfRangeError,
   ArgumentFormatError,
 } from './Guard';
+
+// Safe SQL identifiers
+export type { SafeIdentifier } from './safe-identifier';
+export {
+  createSafeIdentifier,
+  trySafeIdentifier,
+  isValidIdentifier,
+  escapeIdentifier,
+  InvalidIdentifierError,
+} from './safe-identifier';

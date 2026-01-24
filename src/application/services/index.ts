@@ -48,3 +48,19 @@ export type {
   ModificationResult,
   ConversionPreview,
 } from './SchemaModificationService';
+
+// Query Execution Service
+export {
+  QueryExecutionService,
+  QueryExecutionError,
+  QueryTimeoutError,
+  QueryCancelledError,
+} from './QueryExecutionService';
+
+export type {
+  ResultColumn,
+  QueryResult,
+  ValidationErrorItem,
+  ValidationResult,
+  ExecutionOptions,
+} from './QueryExecutionService';

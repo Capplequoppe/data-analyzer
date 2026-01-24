@@ -17,3 +17,6 @@ export type { UseAutoSaveReturn } from './useAutoSave';
 
 export { useNavigationGuard } from './useNavigationGuard';
 export type { UseNavigationGuardOptions, UseNavigationGuardReturn } from './useNavigationGuard';
+
+export { useQueryBuilderState } from './useQueryBuilderState';
+export type { QueryBuilderSnapshot, QueryHistoryEntry } from './useQueryBuilderState';

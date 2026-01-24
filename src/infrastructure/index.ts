@@ -24,3 +24,6 @@ export {
 
 // Export - Parquet/CSV
 export { DuckDBExportService, getExportService, resetExportService } from './export';
+
+// Query - SQL Generation
+export { DuckDBSqlGenerator, SqlGenerationError } from './query';

@@ -29,6 +29,7 @@ export {
 export type { TableRepository } from './TableRepository';
 export type { TableDataRepository, QueryOptions, RowCriteria } from './TableDataRepository';
 export type { RelationshipRepository } from './RelationshipRepository';
+export type { QueryRepository } from './QueryRepository';
 
 // CSV Parser interfaces
 export type {
@@ -85,3 +86,6 @@ export type {
   RestoreOptions,
   RestoreResult,
 } from './ImportDatabaseService';
+
+// SQL Generator interface
+export type { SqlGenerator, SqlGenerationResult } from './SqlGenerator';

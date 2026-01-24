@@ -20,3 +20,8 @@ export {
   getDuckDBRelationshipRepository,
   resetDuckDBRelationshipRepository,
 } from './DuckDBRelationshipRepository';
+export {
+  DuckDBQueryRepository,
+  getDuckDBQueryRepository,
+  resetDuckDBQueryRepository,
+} from './DuckDBQueryRepository';
