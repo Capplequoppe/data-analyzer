@@ -27,3 +27,24 @@ export type {
   AutoSaveConfig,
   SaveStatusListener,
 } from './AutoSaveService';
+
+// Relationship Validation Service
+export { RelationshipValidationService } from './RelationshipValidationService';
+
+export type {
+  RelationshipValidationErrorType,
+  RelationshipValidationError,
+  RelationshipValidationWarning,
+  RelationshipValidationResult,
+} from './RelationshipValidationService';
+
+// Schema Modification Service
+export { SchemaModificationService } from './SchemaModificationService';
+
+export type {
+  ColumnChange,
+  SchemaChanges,
+  ConversionFailure,
+  ModificationResult,
+  ConversionPreview,
+} from './SchemaModificationService';

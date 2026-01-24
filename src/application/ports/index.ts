@@ -28,6 +28,7 @@ export {
 // Repository interfaces
 export type { TableRepository } from './TableRepository';
 export type { TableDataRepository, QueryOptions, RowCriteria } from './TableDataRepository';
+export type { RelationshipRepository } from './RelationshipRepository';
 
 // CSV Parser interfaces
 export type {

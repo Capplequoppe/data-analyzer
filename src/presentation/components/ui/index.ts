@@ -14,6 +14,8 @@ export * from './command';
 export * from './dialog';
 export * from './dropdown-menu';
 export * from './form';
+export * from './help-tooltip';
+export * from './inline-edit';
 export * from './input';
 export * from './label';
 export * from './popover';

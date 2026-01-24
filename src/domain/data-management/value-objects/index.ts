@@ -18,3 +18,14 @@ export type { CreateColumnProps } from './Column';
 
 // Table Name
 export { TableName, InvalidTableNameError } from './TableName';
+
+// Relationship Type
+export {
+  RelationshipType,
+  isValidRelationshipType,
+  parseRelationshipType,
+  getRelationshipTypeDisplayName,
+  getRelationshipTypeDescription,
+  getInverseRelationshipType,
+  getAllRelationshipTypes,
+} from './RelationshipType';

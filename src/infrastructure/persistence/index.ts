@@ -15,3 +15,8 @@ export { DuckDBTypeMapper } from './DuckDBTypeMapper';
 // Repository Implementations
 export { DuckDBTableRepository } from './DuckDBTableRepository';
 export { DuckDBTableDataRepository } from './DuckDBTableDataRepository';
+export {
+  DuckDBRelationshipRepository,
+  getDuckDBRelationshipRepository,
+  resetDuckDBRelationshipRepository,
+} from './DuckDBRelationshipRepository';

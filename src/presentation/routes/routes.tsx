@@ -4,7 +4,8 @@ import {
   DashboardsPage,
   DashboardViewPage,
   TablesPage,
-  TableViewPage,
+  TableDetailPage,
+  SchemaPage,
   QueriesPage,
   QueryBuilderPage,
   SettingsPage,
@@ -37,8 +38,12 @@ export const routes: RouteObject[] = [
         element: <TablesPage />,
       },
       {
+        path: 'schema',
+        element: <SchemaPage />,
+      },
+      {
         path: ':id',
-        element: <TableViewPage />,
+        element: <TableDetailPage />,
       },
     ],
   },

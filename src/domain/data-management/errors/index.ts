@@ -51,3 +51,12 @@ export class InvalidDataTypeError extends Error {
  */
 export { InvalidTableNameError } from '../value-objects/TableName';
 export { InvalidColumnNameError } from '../value-objects/ColumnName';
+
+/**
+ * Re-export relationship errors from entity
+ */
+export {
+  SelfReferentialRelationshipError,
+  InvalidRelationshipTypeError,
+  InvalidRelationshipError,
+} from '../entities/Relationship';

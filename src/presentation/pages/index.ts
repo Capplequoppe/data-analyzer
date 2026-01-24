@@ -2,6 +2,8 @@ export { DashboardsPage } from './DashboardsPage';
 export { DashboardViewPage } from './DashboardViewPage';
 export { TablesPage } from './TablesPage';
 export { TableViewPage } from './TableViewPage';
+export { TableDetailPage } from './TableDetailPage';
+export { SchemaPage } from './SchemaPage';
 export { QueriesPage } from './QueriesPage';
 export { QueryBuilderPage } from './QueryBuilderPage';
 export { SettingsPage } from './SettingsPage';
