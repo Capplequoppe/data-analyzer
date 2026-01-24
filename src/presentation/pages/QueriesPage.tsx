@@ -1,6 +1,8 @@
 import {
+  AlertTriangle,
   ArrowDownAZ,
   ArrowUpAZ,
+  BarChart3,
   Calendar,
   Clock,
   Copy,
@@ -49,7 +51,12 @@ import {
   SelectValue,
   Skeleton,
 } from '@presentation/components/ui';
-import { useSavedQueriesStore, savedQueriesSelectors, type SortField } from '@presentation/stores';
+import {
+  useSavedQueriesStore,
+  savedQueriesSelectors,
+  useChartsStore,
+  type SortField,
+} from '@presentation/stores';
 
 /**
  * QueriesPage Component
@@ -84,18 +91,25 @@ export function QueriesPage(): React.ReactElement {
   const selectedCount = useSavedQueriesStore(savedQueriesSelectors.selectedCount);
   const filteredQueries = useSavedQueriesStore(savedQueriesSelectors.filteredQueries);
 
+  // Charts store for dependency checking
+  const { deleteChartsByQueryId, loadCharts } = useChartsStore();
+  const charts = useChartsStore((state) => state.charts);
+
   // Local state for dialogs
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [queryToDelete, setQueryToDelete] = useState<Query | null>(null);
+  const [dependentChartCount, setDependentChartCount] = useState(0);
   const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+  const [bulkDependentChartCount, setBulkDependentChartCount] = useState(0);
 
   // File input ref for import
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-  // Load queries on mount
+  // Load queries and charts on mount
   useEffect(() => {
     loadQueries();
-  }, [loadQueries]);
+    loadCharts();
+  }, [loadQueries, loadCharts]);
 
   // Handlers
   const handleNewQuery = useCallback((): void => {
@@ -116,25 +130,42 @@ export function QueriesPage(): React.ReactElement {
     [navigate]
   );
 
-  const handleDeleteClick = useCallback((query: Query): void => {
-    setQueryToDelete(query);
-    setDeleteDialogOpen(true);
-  }, []);
+  const handleDeleteClick = useCallback(
+    (query: Query): void => {
+      // Count dependent charts
+      const chartCount = charts.filter((c) => c.queryId === query.id).length;
+      setDependentChartCount(chartCount);
+      setQueryToDelete(query);
+      setDeleteDialogOpen(true);
+    },
+    [charts]
+  );
 
   const handleConfirmDelete = useCallback(async (): Promise<void> => {
     if (!queryToDelete) return;
 
     try {
+      // Delete dependent charts first
+      if (dependentChartCount > 0) {
+        await deleteChartsByQueryId(createQueryId(queryToDelete.id));
+      }
+      // Then delete the query
       await deleteQuery(createQueryId(queryToDelete.id));
-      toast.success(`Query "${queryToDelete.name}" deleted`);
+
+      const message =
+        dependentChartCount > 0
+          ? `Query "${queryToDelete.name}" and ${dependentChartCount} chart${dependentChartCount !== 1 ? 's' : ''} deleted`
+          : `Query "${queryToDelete.name}" deleted`;
+      toast.success(message);
     } catch (err) {
       console.error('Failed to delete query:', err);
       toast.error('Failed to delete query');
     } finally {
       setDeleteDialogOpen(false);
       setQueryToDelete(null);
+      setDependentChartCount(0);
     }
-  }, [queryToDelete, deleteQuery]);
+  }, [queryToDelete, deleteQuery, deleteChartsByQueryId, dependentChartCount]);
 
   const handleDuplicateQuery = useCallback(
     async (query: Query): Promise<void> => {
@@ -152,15 +183,30 @@ export function QueriesPage(): React.ReactElement {
   const handleBulkDelete = useCallback(async (): Promise<void> => {
     try {
       const ids = Array.from(selectedIds).map((id) => createQueryId(id));
+
+      // Delete dependent charts first
+      if (bulkDependentChartCount > 0) {
+        for (const id of ids) {
+          await deleteChartsByQueryId(id);
+        }
+      }
+
+      // Then delete the queries
       await deleteQueries(ids);
-      toast.success(`${selectedIds.size} queries deleted`);
+
+      const message =
+        bulkDependentChartCount > 0
+          ? `${selectedIds.size} queries and ${bulkDependentChartCount} chart${bulkDependentChartCount !== 1 ? 's' : ''} deleted`
+          : `${selectedIds.size} queries deleted`;
+      toast.success(message);
     } catch (err) {
       console.error('Failed to delete queries:', err);
       toast.error('Failed to delete queries');
     } finally {
       setBulkDeleteDialogOpen(false);
+      setBulkDependentChartCount(0);
     }
-  }, [selectedIds, deleteQueries]);
+  }, [selectedIds, deleteQueries, deleteChartsByQueryId, bulkDependentChartCount]);
 
   const handleSelectAll = useCallback(() => {
     const allIds = filteredQueries.map((q) => q.id);
@@ -439,7 +485,18 @@ export function QueriesPage(): React.ReactElement {
                 <Download className="mr-1 h-4 w-4" />
                 Export
               </Button>
-              <Button variant="destructive" size="sm" onClick={() => setBulkDeleteDialogOpen(true)}>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => {
+                  // Count all dependent charts for selected queries
+                  const totalChartCount = Array.from(selectedIds).reduce((count, queryId) => {
+                    return count + charts.filter((c) => c.queryId === queryId).length;
+                  }, 0);
+                  setBulkDependentChartCount(totalChartCount);
+                  setBulkDeleteDialogOpen(true);
+                }}
+              >
                 <Trash2 className="mr-1 h-4 w-4" />
                 Delete
               </Button>
@@ -593,18 +650,28 @@ export function QueriesPage(): React.ReactElement {
                     "{queryToDelete.description}"
                   </p>
                 )}
-                {/* Dependency warnings - to be populated when charts/dashboards are implemented */}
-                {/*
-                <div className="rounded-md bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 p-3">
-                  <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-                    This query is used by:
-                  </p>
-                  <ul className="mt-1 text-sm text-amber-700 dark:text-amber-300 list-disc list-inside">
-                    <li>2 charts</li>
-                    <li>1 dashboard</li>
-                  </ul>
-                </div>
-                */}
+                {/* Dependency warnings */}
+                {dependentChartCount > 0 && (
+                  <div className="rounded-md bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 p-3">
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
+                      <div>
+                        <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+                          This query is used by:
+                        </p>
+                        <div className="mt-1 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-300">
+                          <BarChart3 className="h-3.5 w-3.5" />
+                          <span>
+                            {dependentChartCount} chart{dependentChartCount !== 1 ? 's' : ''}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
+                          These will also be deleted.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <p className="text-sm text-destructive font-medium">
                   This action cannot be undone.
                 </p>
@@ -617,7 +684,7 @@ export function QueriesPage(): React.ReactElement {
               onClick={handleConfirmDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete Query
+              {dependentChartCount > 0 ? 'Delete All' : 'Delete Query'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -628,9 +695,36 @@ export function QueriesPage(): React.ReactElement {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete {selectedCount} Queries</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete {selectedCount} selected queries? This action cannot
-              be undone.
+            <AlertDialogDescription asChild>
+              <div className="space-y-3">
+                <p>Are you sure you want to delete {selectedCount} selected queries?</p>
+                {/* Dependency warnings */}
+                {bulkDependentChartCount > 0 && (
+                  <div className="rounded-md bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 p-3">
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
+                      <div>
+                        <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+                          These queries are used by:
+                        </p>
+                        <div className="mt-1 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-300">
+                          <BarChart3 className="h-3.5 w-3.5" />
+                          <span>
+                            {bulkDependentChartCount} chart
+                            {bulkDependentChartCount !== 1 ? 's' : ''}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
+                          These will also be deleted.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <p className="text-sm text-destructive font-medium">
+                  This action cannot be undone.
+                </p>
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -639,7 +733,9 @@ export function QueriesPage(): React.ReactElement {
               onClick={handleBulkDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete {selectedCount} Queries
+              {bulkDependentChartCount > 0
+                ? `Delete ${selectedCount} Queries & ${bulkDependentChartCount} Charts`
+                : `Delete ${selectedCount} Queries`}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

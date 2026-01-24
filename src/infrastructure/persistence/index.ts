@@ -25,3 +25,8 @@ export {
   getDuckDBQueryRepository,
   resetDuckDBQueryRepository,
 } from './DuckDBQueryRepository';
+export {
+  DuckDBChartRepository,
+  getDuckDBChartRepository,
+  resetDuckDBChartRepository,
+} from './DuckDBChartRepository';

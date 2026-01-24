@@ -8,6 +8,8 @@ import {
   SchemaPage,
   QueriesPage,
   QueryBuilderPage,
+  ChartsPage,
+  ChartBuilderPage,
   SettingsPage,
   NotFoundPage,
 } from '@presentation/pages';
@@ -61,6 +63,23 @@ export const routes: RouteObject[] = [
       {
         path: ':id',
         element: <QueryBuilderPage />,
+      },
+    ],
+  },
+  {
+    path: 'charts',
+    children: [
+      {
+        index: true,
+        element: <ChartsPage />,
+      },
+      {
+        path: 'new',
+        element: <ChartBuilderPage />,
+      },
+      {
+        path: ':id',
+        element: <ChartBuilderPage />,
       },
     ],
   },

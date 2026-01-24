@@ -1,4 +1,4 @@
-import { ChevronLeft, LayoutDashboard, Search, Settings, Table2 } from 'lucide-react';
+import { BarChart3, ChevronLeft, LayoutDashboard, Search, Settings, Table2 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 import {
@@ -30,6 +30,7 @@ const navItems: NavItem[] = [
   { path: '/dashboards', label: 'Dashboards', icon: LayoutDashboard },
   { path: '/tables', label: 'Tables', icon: Table2 },
   { path: '/queries', label: 'Queries', icon: Search },
+  { path: '/charts', label: 'Charts', icon: BarChart3 },
   { path: '/settings', label: 'Settings', icon: Settings },
 ];
 

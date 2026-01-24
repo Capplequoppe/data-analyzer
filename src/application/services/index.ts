@@ -64,3 +64,14 @@ export type {
   ValidationResult,
   ExecutionOptions,
 } from './QueryExecutionService';
+
+// Chart Service
+export {
+  ChartService,
+  ChartValidationError,
+  QueryNotFoundError,
+  getChartService,
+  resetChartService,
+} from './ChartService';
+
+export type { CreateChartRequest, ChartUpdates, ChartDependencies } from './ChartService';

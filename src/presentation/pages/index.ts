@@ -6,5 +6,7 @@ export { TableDetailPage } from './TableDetailPage';
 export { SchemaPage } from './SchemaPage';
 export { QueriesPage } from './QueriesPage';
 export { QueryBuilderPage } from './QueryBuilderPage';
+export { ChartsPage } from './ChartsPage';
+export { ChartBuilderPage } from './ChartBuilderPage';
 export { SettingsPage } from './SettingsPage';
 export { NotFoundPage } from './NotFoundPage';
