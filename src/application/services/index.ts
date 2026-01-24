@@ -75,3 +75,19 @@ export {
 } from './ChartService';
 
 export type { CreateChartRequest, ChartUpdates, ChartDependencies } from './ChartService';
+
+// Dashboard Service
+export {
+  DashboardService,
+  DashboardValidationError,
+  ChartNotFoundError,
+  getDashboardService,
+  resetDashboardService,
+} from './DashboardService';
+
+export type {
+  CreateDashboardRequest,
+  DashboardUpdates,
+  DashboardSummary,
+  DashboardChartInfo,
+} from './DashboardService';

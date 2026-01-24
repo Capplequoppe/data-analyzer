@@ -30,3 +30,8 @@ export {
   getDuckDBChartRepository,
   resetDuckDBChartRepository,
 } from './DuckDBChartRepository';
+export {
+  DuckDBDashboardRepository,
+  getDuckDBDashboardRepository,
+  resetDuckDBDashboardRepository,
+} from './DuckDBDashboardRepository';

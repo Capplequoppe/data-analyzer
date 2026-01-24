@@ -27,4 +27,12 @@ export {
 
 export { useDashboardStore, dashboardSelectors } from './dashboardStore';
 
+export {
+  useDashboardsStore,
+  dashboardsSelectors,
+  useDashboardById,
+  useDashboardCountByChartId,
+  type DashboardSortField,
+} from './dashboardsStore';
+
 export { useAutoSaveStore, autoSaveSelectors } from './autoSaveStore';

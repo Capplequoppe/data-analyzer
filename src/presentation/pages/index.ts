@@ -1,5 +1,6 @@
 export { DashboardsPage } from './DashboardsPage';
 export { DashboardViewPage } from './DashboardViewPage';
+export { DashboardBuilderPage } from './DashboardBuilderPage';
 export { TablesPage } from './TablesPage';
 export { TableViewPage } from './TableViewPage';
 export { TableDetailPage } from './TableDetailPage';

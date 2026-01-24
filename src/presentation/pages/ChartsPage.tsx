@@ -23,7 +23,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'sonner';
 
-import { createChartId } from '@domain/shared';
+import { createChartId, type ChartId } from '@domain/shared';
 import { Chart, ChartType, CHART_TYPE_INFO, getAllChartTypes } from '@domain/visualization';
 
 import {
@@ -59,6 +59,7 @@ import {
   useChartsStore,
   chartsSelectors,
   useSavedQueriesStore,
+  useDashboardsStore,
   type ChartSortField,
 } from '@presentation/stores';
 
@@ -111,16 +112,21 @@ export function ChartsPage(): React.ReactElement {
   const queries = useSavedQueriesStore((state) => state.queries);
   const loadQueries = useSavedQueriesStore((state) => state.loadQueries);
 
+  // Dashboards store (for chart usage warnings)
+  const dashboards = useDashboardsStore((state) => state.dashboards);
+  const loadDashboards = useDashboardsStore((state) => state.loadDashboards);
+
   // Local state for dialogs
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [chartToDelete, setChartToDelete] = useState<Chart | null>(null);
   const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
 
-  // Load charts and queries on mount
+  // Load charts, queries, and dashboards on mount
   useEffect(() => {
     loadCharts();
     loadQueries();
-  }, [loadCharts, loadQueries]);
+    loadDashboards();
+  }, [loadCharts, loadQueries, loadDashboards]);
 
   // Get query name by ID
   const getQueryName = useCallback(
@@ -130,6 +136,19 @@ export function ChartsPage(): React.ReactElement {
     },
     [queries]
   );
+
+  // Get dashboards that use a specific chart
+  const getDashboardsUsingChart = useCallback(
+    (chartId: string): typeof dashboards => {
+      return dashboards.filter((dashboard) =>
+        dashboard.layout.chartIds.includes(chartId as ChartId)
+      );
+    },
+    [dashboards]
+  );
+
+  // State for tracking affected dashboards when deleting
+  const [affectedDashboards, setAffectedDashboards] = useState<typeof dashboards>([]);
 
   // Handlers
   const handleNewChart = useCallback((): void => {
@@ -143,10 +162,15 @@ export function ChartsPage(): React.ReactElement {
     [navigate]
   );
 
-  const handleDeleteClick = useCallback((chart: Chart): void => {
-    setChartToDelete(chart);
-    setDeleteDialogOpen(true);
-  }, []);
+  const handleDeleteClick = useCallback(
+    (chart: Chart): void => {
+      setChartToDelete(chart);
+      const affected = getDashboardsUsingChart(chart.id);
+      setAffectedDashboards(affected);
+      setDeleteDialogOpen(true);
+    },
+    [getDashboardsUsingChart]
+  );
 
   const handleConfirmDelete = useCallback(async (): Promise<void> => {
     if (!chartToDelete) return;
@@ -160,6 +184,7 @@ export function ChartsPage(): React.ReactElement {
     } finally {
       setDeleteDialogOpen(false);
       setChartToDelete(null);
+      setAffectedDashboards([]);
     }
   }, [chartToDelete, deleteChart]);
 
@@ -422,12 +447,41 @@ export function ChartsPage(): React.ReactElement {
       )}
 
       {/* Delete confirmation dialog */}
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+      <AlertDialog
+        open={deleteDialogOpen}
+        onOpenChange={(open) => {
+          setDeleteDialogOpen(open);
+          if (!open) {
+            setAffectedDashboards([]);
+          }
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Chart</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete "{chartToDelete?.name}"? This action cannot be undone.
+            <AlertDialogDescription asChild>
+              <div className="space-y-3">
+                <p>
+                  Are you sure you want to delete "{chartToDelete?.name}"? This action cannot be
+                  undone.
+                </p>
+                {affectedDashboards.length > 0 && (
+                  <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3">
+                    <p className="font-medium text-destructive mb-2">
+                      Warning: This chart is used in {affectedDashboards.length} dashboard
+                      {affectedDashboards.length !== 1 ? 's' : ''}:
+                    </p>
+                    <ul className="list-disc list-inside text-sm text-destructive/80">
+                      {affectedDashboards.map((dashboard) => (
+                        <li key={dashboard.id}>{dashboard.name}</li>
+                      ))}
+                    </ul>
+                    <p className="text-sm text-destructive/80 mt-2">
+                      The chart will be removed from these dashboards.
+                    </p>
+                  </div>
+                )}
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -436,7 +490,7 @@ export function ChartsPage(): React.ReactElement {
               onClick={handleConfirmDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              {affectedDashboards.length > 0 ? 'Delete Anyway' : 'Delete'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

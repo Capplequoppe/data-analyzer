@@ -31,6 +31,7 @@ export type { TableDataRepository, QueryOptions, RowCriteria } from './TableData
 export type { RelationshipRepository } from './RelationshipRepository';
 export type { QueryRepository } from './QueryRepository';
 export type { ChartRepository } from './ChartRepository';
+export type { DashboardRepository } from './DashboardRepository';
 
 // CSV Parser interfaces
 export type {

@@ -3,6 +3,7 @@ import { Navigate, RouteObject } from 'react-router-dom';
 import {
   DashboardsPage,
   DashboardViewPage,
+  DashboardBuilderPage,
   TablesPage,
   TableDetailPage,
   SchemaPage,
@@ -27,8 +28,16 @@ export const routes: RouteObject[] = [
         element: <DashboardsPage />,
       },
       {
+        path: 'new',
+        element: <DashboardBuilderPage />,
+      },
+      {
         path: ':id',
         element: <DashboardViewPage />,
+      },
+      {
+        path: ':id/edit',
+        element: <DashboardBuilderPage />,
       },
     ],
   },
