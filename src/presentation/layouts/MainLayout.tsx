@@ -5,10 +5,19 @@ import { getExportService } from '@infrastructure/export/DuckDBExportService';
 import { getImportDatabaseService } from '@infrastructure/import/DuckDBImportDatabaseService';
 
 import { SkipLink } from '@presentation/components/accessibility';
+import { PageErrorBoundary } from '@presentation/components/error';
+import { KeyboardShortcutsDialog } from '@presentation/components/help';
+import { WelcomeDialog } from '@presentation/components/onboarding';
 import { TooltipProvider } from '@presentation/components/ui';
 import { ExportDialog } from '@presentation/features/export-import/ExportDialog';
 import { ImportDialog } from '@presentation/features/export-import/ImportDialog';
-import { useCommandPalette, useRecentItems, useSidebarState, useTheme } from '@presentation/hooks';
+import {
+  useCommandPalette,
+  useKeyboardShortcuts,
+  useRecentItems,
+  useSidebarState,
+  useTheme,
+} from '@presentation/hooks';
 import { useDatabaseContext } from '@presentation/providers/DatabaseProvider';
 
 import { cn } from '@shared/utils/cn';
@@ -67,9 +76,7 @@ export function MainLayout(): React.ReactElement {
   }, []);
 
   const handleImportComplete = useCallback(() => {
-    // Refresh data after import
-    // This could trigger a refetch of tables
-    console.log('[MainLayout] Import complete, data may have changed');
+    // Import complete - stores will auto-refresh via their load functions
   }, []);
 
   // Command palette state
@@ -81,6 +88,14 @@ export function MainLayout(): React.ReactElement {
 
   // Recent items
   const { recentItems } = useRecentItems();
+
+  // Global keyboard shortcuts
+  useKeyboardShortcuts({
+    handlers: {
+      onCommandPalette: openCommandPalette,
+      // Note: onSave is handled by individual pages
+    },
+  });
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -119,7 +134,9 @@ export function MainLayout(): React.ReactElement {
           )}
         >
           <div className="container mx-auto p-6">
-            <Outlet />
+            <PageErrorBoundary>
+              <Outlet />
+            </PageErrorBoundary>
           </div>
         </main>
 
@@ -140,6 +157,12 @@ export function MainLayout(): React.ReactElement {
             onImportComplete={handleImportComplete}
           />
         )}
+
+        {/* Welcome dialog for first-time users */}
+        <WelcomeDialog onImportData={handleImport} />
+
+        {/* Keyboard shortcuts help (press ? to show) */}
+        <KeyboardShortcutsDialog />
       </div>
     </TooltipProvider>
   );

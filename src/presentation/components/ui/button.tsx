@@ -1,5 +1,6 @@
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { Loader2 } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '@/shared/utils/index';
@@ -45,4 +46,31 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = 'Button';
 
-export { Button, buttonVariants };
+// ============================================================================
+// LoadingButton - Button with loading state
+// ============================================================================
+
+export interface LoadingButtonProps extends ButtonProps {
+  loading?: boolean;
+  loadingText?: string;
+}
+
+const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
+  ({ className, loading, loadingText, children, disabled, ...props }, ref) => {
+    return (
+      <Button ref={ref} className={className} disabled={disabled || loading} {...props}>
+        {loading ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {loadingText || children}
+          </>
+        ) : (
+          children
+        )}
+      </Button>
+    );
+  }
+);
+LoadingButton.displayName = 'LoadingButton';
+
+export { Button, LoadingButton, buttonVariants };

@@ -91,3 +91,15 @@ export type {
   DashboardSummary,
   DashboardChartInfo,
 } from './DashboardService';
+
+// Sample Data Service
+export {
+  SAMPLE_CUSTOMERS,
+  SAMPLE_PRODUCTS,
+  SAMPLE_ORDERS,
+  SAMPLE_QUERIES,
+  SAMPLE_CHARTS,
+  generateCSV,
+  getSampleDataCSV,
+  isSampleDataLoaded,
+} from './SampleDataService';

@@ -68,7 +68,7 @@ export function MobileNav({ isOpen, onClose, recentItems }: MobileNavProps): Rea
                 onClick={handleNavClick}
                 className={cn(
                   'flex items-center gap-3 rounded-md px-3 py-3 text-base font-medium',
-                  'transition-colors',
+                  'transition-colors touch-target touch-feedback',
                   active
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
